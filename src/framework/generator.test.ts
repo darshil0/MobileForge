@@ -82,6 +82,38 @@ test('testng.xml isolates per-device parameters and thread count', () => {
   assert.match(xml.content, /<parameter name="wdaLocalPort" value="8101"\/>/);
 });
 
+test('generator escapes user-provided XML values in Maven and TestNG files', () => {
+  const config = {
+    ...DEFAULT_FRAMEWORK_CONFIG,
+    projectName: 'MobileForge <QA> & "Tests"',
+    groupId: 'com.example & partners',
+    artifactId: 'mobile <qa>',
+    devices: [
+      {
+        ...DEFAULT_FRAMEWORK_CONFIG.devices[0],
+        enabled: true,
+        name: 'Pixel <QA> & "Pro"',
+        deviceName: 'Pixel & Pro',
+        platformVersion: '15.0 <preview>',
+        udid: 'device & serial',
+      },
+    ],
+  };
+  const files = generateFrameworkFiles(config);
+  const pom = files.find((f) => f.path === 'pom.xml');
+  const testng = files.find((f) => f.path === 'testng.xml');
+
+  assert.ok(pom);
+  assert.match(pom.content, /<groupId>com\.example &amp; partners<\/groupId>/);
+  assert.match(pom.content, /<artifactId>mobile &lt;qa&gt;<\/artifactId>/);
+  assert.ok(testng);
+  assert.match(testng.content, /name="MobileForge &lt;QA&gt; &amp; &quot;Tests&quot; Mobile Suite"/);
+  assert.match(testng.content, /name="Pixel &lt;QA&gt; &amp; &quot;Pro&quot; \(ANDROID\)"/);
+  assert.match(testng.content, /name="deviceName" value="Pixel &amp; Pro"/);
+  assert.match(testng.content, /name="platformVersion" value="15\.0 &lt;preview&gt;"/);
+  assert.match(testng.content, /name="udid" value="device &amp; serial"/);
+});
+
 test('audit catches parallel port collisions when two Android devices share systemPort', () => {
   const collidingConfig = {
     ...DEFAULT_FRAMEWORK_CONFIG,
