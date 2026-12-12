@@ -5,6 +5,15 @@ function packageToPath(pkg: string): string {
   return sanitized.replace(/\./g, '/');
 }
 
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
 function buildPomXml(config: FrameworkConfigState): string {
   const allureDeps =
     config.reportingTool === 'allure' || config.reportingTool === 'both'
@@ -42,8 +51,8 @@ function buildPomXml(config: FrameworkConfigState): string {
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>${config.groupId}</groupId>
-    <artifactId>${config.artifactId}</artifactId>
+    <groupId>${escapeXml(config.groupId)}</groupId>
+    <artifactId>${escapeXml(config.artifactId)}</artifactId>
     <version>2.0.0</version>
     <packaging>jar</packaging>
 
@@ -207,11 +216,11 @@ function buildTestngXml(config: FrameworkConfigState): string {
       : ` parallel="${config.parallelMode}" thread-count="${effectiveThreads}"`;
 
   const listeners: string[] = [
-    `        <listener class-name="${config.basePackage}.listeners.AnnotationTransformer"/>`,
+    `        <listener class-name="${escapeXml(config.basePackage)}.listeners.AnnotationTransformer"/>`,
   ];
   if (config.reportingTool === 'extent' || config.reportingTool === 'both') {
     listeners.push(
-      `        <listener class-name="${config.basePackage}.listeners.TestListener"/>`,
+      `        <listener class-name="${escapeXml(config.basePackage)}.listeners.TestListener"/>`,
     );
   }
   if (config.reportingTool === 'allure' || config.reportingTool === 'both') {
@@ -227,18 +236,18 @@ function buildTestngXml(config: FrameworkConfigState): string {
       const automationName =
         device.platform === 'android' ? 'UiAutomator2' : 'XCUITest';
 
-      return `    <test name="${device.name} (${device.platform.toUpperCase()})">
+      return `    <test name="${escapeXml(device.name)} (${device.platform.toUpperCase()})">
         <parameter name="platform" value="${device.platform}"/>
-        <parameter name="deviceName" value="${device.deviceName}"/>
-        <parameter name="platformVersion" value="${device.platformVersion}"/>
-        <parameter name="udid" value="${device.udid}"/>
-        <parameter name="browserName" value="${device.browserName}"/>
+        <parameter name="deviceName" value="${escapeXml(device.deviceName)}"/>
+        <parameter name="platformVersion" value="${escapeXml(device.platformVersion)}"/>
+        <parameter name="udid" value="${escapeXml(device.udid)}"/>
+        <parameter name="browserName" value="${escapeXml(device.browserName)}"/>
         <parameter name="automationName" value="${automationName}"/>
 ${portParam}
         <classes>
-            <class name="${config.basePackage}.tests.SmokeTest"/>
-            <class name="${config.basePackage}.tests.MobileAuthTest"/>
-            <class name="${config.basePackage}.tests.CatalogCheckoutTest"/>
+            <class name="${escapeXml(config.basePackage)}.tests.SmokeTest"/>
+            <class name="${escapeXml(config.basePackage)}.tests.MobileAuthTest"/>
+            <class name="${escapeXml(config.basePackage)}.tests.CatalogCheckoutTest"/>
         </classes>
     </test>`;
     })
@@ -246,7 +255,7 @@ ${portParam}
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
-<suite name="${config.projectName} Mobile Suite"${parallelAttr}>
+<suite name="${escapeXml(config.projectName)} Mobile Suite"${parallelAttr}>
     <listeners>
 ${listeners.join('\n')}
     </listeners>
