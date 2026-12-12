@@ -1,0 +1,8 @@
+{
+  "name": "MobileForge",
+  "description": "Mobile testing framework architect and studio for Java, TestNG, Selenium, and Appium with parallel device matrices, hermetic verification, and Gemini test generation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
